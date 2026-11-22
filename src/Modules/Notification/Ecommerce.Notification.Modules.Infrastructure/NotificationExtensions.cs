@@ -1,6 +1,8 @@
 ﻿using Ecommerce.Notification.Modules.Infrastructure.Adapters;
 using Ecommerce.Notification.Modules.Infrastructure.Configuration;
+using Ecommerce.Notification.Modules.Infrastructure.Services;
 using Ecommerce.Notification.Modules.Infrastructure.Templates;
+using System.Net.Http.Headers;
 
 namespace Ecommerce.Notification.Modules.Infrastructure;
 
@@ -77,6 +79,39 @@ public static class NotificationsModuleExtensions
         services.AddScoped<
             INotificationService,
             NotificationService>();
+
+        // 7. Admin real-time alert client
+        var adminBaseUrl = config["AdminNotifications:BaseUrl"]
+            ?? throw new InvalidOperationException(
+                "AdminNotifications:BaseUrl is not configured.");
+        services.AddHttpClient<IAdminOrderAlertSender, AdminOrderAlertHttpClient>(client =>
+        {
+            client.BaseAddress = new Uri(adminBaseUrl, UriKind.Absolute);
+            client.Timeout = TimeSpan.FromSeconds(10);
+        });
+
+        var internalApiKey = config["AdminNotifications:InternalApiKey"];
+
+        services
+            .AddHttpClient<
+                IAdminOrderAlertSender,
+                AdminOrderAlertHttpClient>(client =>
+                {
+                    client.BaseAddress = new Uri(
+                        adminBaseUrl,
+                        UriKind.Absolute);
+                    client.Timeout = TimeSpan.FromSeconds(10);
+                    client.DefaultRequestHeaders.Accept.Add(
+                        new MediaTypeWithQualityHeaderValue("application/json"));
+
+                    if (!string.IsNullOrWhiteSpace(internalApiKey))
+                    {
+                        client.DefaultRequestHeaders.Add(
+                            "X-Internal-Api-Key",
+                            internalApiKey);
+                    }
+                });
+
 
         return services;
     }

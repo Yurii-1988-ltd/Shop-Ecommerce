@@ -1,5 +1,9 @@
 ﻿
 
+
+
+using System.Linq;
+
 namespace Ecommerce.Notification.Modules.Infrastructure.Repositories;
 
 internal sealed class NotificationRepository(
@@ -14,12 +18,22 @@ internal sealed class NotificationRepository(
             cancellationToken);
     }
 
-    //public Task UpdateAsync(
-    //    Domain.Entities.Notification notification,
-    //    CancellationToken cancellationToken = default)
-    //{
-    //    context.Notifications.Update(notification);
+    public Task<bool> ExistsAsync(Guid relatedEntityId, string relatedEntityType, string recipient, CancellationToken cancellationToken = default)
+    {
+        return context.Notifications.AnyAsync(notification =>
+                                            notification.RelatedEntityId == relatedEntityId
+                                            && notification.RelatedEntityType == relatedEntityType
+                                            && notification.Recipient == recipient,
+                                            cancellationToken);
+    }
 
-    //    return Task.CompletedTask;
-    //}
+    public async Task<Domain.Entities.Notification?> GetByRelatedEntityAsync(Guid relatedEntityId, string relatedEntityType, string recipient, CancellationToken cancellationToken = default)
+    {
+        return await context.Notifications.SingleOrDefaultAsync(notification =>
+                                            notification.RelatedEntityId == relatedEntityId
+                                            && notification.RelatedEntityType == relatedEntityType
+                                            && notification.Recipient == recipient,
+                                            cancellationToken);
+
+    }
 }
