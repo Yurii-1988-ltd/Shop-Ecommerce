@@ -134,5 +134,9 @@
 		<PackageVersion Include="xunit" Version="2.9.3" />
 		<PackageVersion Include="xunit.runner.visualstudio" Version="2.8.2" />
 	</ItemGroup>
+	<!-- SignalR -->
+	<ItemGroup Label="SignalR">
+		<PackageVersion Include="Microsoft.AspNetCore.SignalR.Client" Version="9.0.14" />
+	</ItemGroup>
 
 </Project>

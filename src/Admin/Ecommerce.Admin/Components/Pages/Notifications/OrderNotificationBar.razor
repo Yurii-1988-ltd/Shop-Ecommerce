@@ -1,0 +1,184 @@
+﻿@using Ecommerce.Admin.Notifications
+@using Microsoft.AspNetCore.SignalR.Client
+@implements IAsyncDisposable
+@inject NavigationManager Navigation
+@inject IJSRuntime JS
+@inject OrderNotificationState State
+
+<div class="d-flex flex-wrap align-items-center gap-2">
+    <button type="button"
+            class="btn btn-sm @(_soundEnabled ? "btn-success" : "btn-outline-warning")"
+            @onclick="ToggleSoundAsync">
+        @(_soundEnabled ? "Sound On" : "Sound Off")
+    </button>
+
+    <button type="button"
+            class="btn btn-sm btn-outline-secondary"
+            @onclick="TestSoundAsync"
+            title="Воспроизвести тестовый сигнал">
+        Проверить звук
+    </button>
+
+    <div class="dropdown">
+        <button type="button"
+                class="btn btn-sm btn-outline-primary position-relative"
+                data-bs-toggle="dropdown"
+                aria-expanded="false">
+            Новые заказы
+            @if (State.UnreadCount > 0)
+            {
+                <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+                    @State.UnreadCount
+                </span>
+            }
+        </button>
+
+        <ul class="dropdown-menu dropdown-menu-end p-2 shadow" style="min-width: 340px; max-height: 420px; overflow-y: auto;">
+            <li class="d-flex justify-content-between align-items-center px-2 pb-2 mb-1 border-bottom">
+                <span class="fw-semibold small">Order Notifications</span>
+                @if (State.UnreadCount > 0)
+                {
+                    <button type="button"
+                            class="btn btn-link btn-sm p-0 text-decoration-none"
+                            @onclick="State.MarkAllAsRead">
+                        Mark all as read
+                    </button>
+                }
+            </li>
+
+            @if (State.Items.Count == 0)
+            {
+                <li class="px-2 py-3 text-muted small text-center">
+                    No new orders at the moment
+                </li>
+            }
+            else
+            {
+                @foreach (var entry in State.Items)
+                {
+                    var order = entry.Notification;
+                    <li class="mb-1">
+                        <button type="button"
+                                class="dropdown-item rounded py-2 @(entry.IsRead ? "opacity-75" : "bg-light fw-semibold")"
+                                @onclick="() => OpenOrder(order.OrderId)">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span>#@order.OrderNumber</span>
+                                <span class="small">@order.TotalAmount.ToString("0.00") @order.Currency</span>
+                            </div>
+                            <div class="small text-muted text-truncate">
+                                @order.CustomerEmail • @order.ItemsCount шт.
+                            </div>
+                        </button>
+                    </li>
+                }
+            }
+        </ul>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(_statusMessage))
+    {
+        <span class="small text-muted">@_statusMessage</span>
+    }
+</div>
+
+@code {
+    private HubConnection? _hubConnection;
+    private bool _soundEnabled;
+    private string? _statusMessage;
+
+    protected override void OnInitialized()
+    {
+        State.OnChange += HandleStateChanged;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender || _hubConnection is not null)
+            return;
+
+        _hubConnection = new HubConnectionBuilder()
+            .WithUrl(Navigation.ToAbsoluteUri("/hubs/admin-notifications"))
+            .WithAutomaticReconnect()
+            .Build();
+
+        _hubConnection.On<OrderCreatedAlertDto>("ReceiveNewOrder", async notification =>
+        {
+            await InvokeAsync(async () =>
+            {
+                var isNew = State.TryAdd(notification);
+                if (isNew && _soundEnabled)
+                {
+                    var played = await JS.InvokeAsync<bool>("orderSound.playNewOrder");
+                    if (!played)
+                    {
+                        _soundEnabled = false;
+                        _statusMessage = "Click «Enable Sound» for auto-playback";
+                    }
+                }
+
+                StateHasChanged();
+            });
+        });
+
+        try
+        {
+            await _hubConnection.StartAsync();
+        }
+        catch (Exception ex)
+        {
+            _statusMessage = $"SignalR: {ex.Message}";
+            StateHasChanged();
+        }
+    }
+
+    private async Task ToggleSoundAsync()
+    {
+        if (_soundEnabled)
+        {
+            _soundEnabled = false;
+            _statusMessage = "Sound Disabled";
+            return;
+        }
+
+        var unlocked = await JS.InvokeAsync<bool>("orderSound.enable");
+        _soundEnabled = unlocked;
+        _statusMessage = unlocked
+            ? null
+            : "Browser blocked sound — click again";
+    }
+
+    private async Task TestSoundAsync()
+    {
+        var played = await JS.InvokeAsync<bool>("orderSound.test");
+        if (played)
+        {
+            _soundEnabled = true;
+            _statusMessage = null;
+        }
+        else
+        {
+            _statusMessage = "Failed to play test signal";
+        }
+    }
+
+    private void OpenOrder(Guid orderId)
+    {
+        State.MarkAsRead(orderId);
+        Navigation.NavigateTo($"/orders/{orderId}");
+    }
+
+    private void HandleStateChanged()
+    {
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        State.OnChange -= HandleStateChanged;
+
+        if (_hubConnection is not null)
+        {
+            await _hubConnection.DisposeAsync();
+        }
+    }
+}

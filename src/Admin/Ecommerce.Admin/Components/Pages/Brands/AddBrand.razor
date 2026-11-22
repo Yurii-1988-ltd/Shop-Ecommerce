@@ -1,0 +1,90 @@
+﻿@page "/brands/create"
+
+@using Ecommerce.Admin.ApiClients.Brands.Contracts
+@using MudBlazor
+
+@inject IBrandApiClient BrandApi
+@inject NavigationManager Navigation
+@inject ISnackbar Snackbar
+
+<PageTitle>Create Brand</PageTitle>
+
+<PageHeader Title="Create Brand"
+            Subtitle="Add a new brand to your catalog">
+    <Actions>
+        <MudButton Variant="Variant.Outlined"
+                   Color="Color.Default"
+                   StartIcon="@Icons.Material.Filled.ArrowBack"
+                   Href="/brands"
+                   Class="back-button">
+            Back to brands
+        </MudButton>
+    </Actions>
+</PageHeader>
+
+<div class="create-brand-container">
+    <div class="create-brand-content">
+
+        <div class="create-brand-heading">
+            <MudText Typo="Typo.h6" Class="create-brand-title">
+                Brand details
+            </MudText>
+
+            <MudText Typo="Typo.body2" Class="create-brand-description">
+                Enter the information below to add a new brand to your catalog.
+            </MudText>
+        </div>
+
+        <BrandForm Model="_model"
+                   OnSubmit="CreateBrand"
+                   IsSaving="_saving" />
+
+    </div>
+</div>
+
+@code {
+    private readonly BrandFormModel _model = new();
+
+    private bool _saving;
+
+    private async Task CreateBrand(BrandFormModel model)
+    {
+        if (_saving)
+            return;
+
+        _saving = true;
+
+        try
+        {
+            var request = new CreateBrandRequest
+            {
+                Name = model.Name,
+                Description = model.Description
+            };
+
+            await BrandApi.CreateAsync(request);
+
+            Snackbar.Add(
+                "Brand created successfully.",
+                Severity.Success);
+
+            Navigation.NavigateTo("/brands");
+        }
+        catch (HttpRequestException)
+        {
+            _saving = false;
+
+            Snackbar.Add(
+                "Unable to create brand. Please try again.",
+                Severity.Error);
+        }
+        catch (Exception)
+        {
+            _saving = false;
+
+            Snackbar.Add(
+                "An unexpected error occurred.",
+                Severity.Error);
+        }
+    }
+}

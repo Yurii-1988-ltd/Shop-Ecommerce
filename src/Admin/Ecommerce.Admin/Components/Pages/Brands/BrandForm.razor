@@ -72,11 +72,12 @@
                       Justify="Justify.FlexEnd"
                       AlignItems="AlignItems.Center"
                       Class="brand-form-actions">
-
                 <MudButton ButtonType="ButtonType.Submit"
                            Variant="Variant.Filled"
                            Color="Color.Primary"
                            StartIcon="@Icons.Material.Outlined.Save"
+                           Disabled="@IsSaving"
+                           loading="@IsSaving"
                            Class="brand-save-button">
                     Save brand
                 </MudButton>
@@ -88,13 +89,18 @@
     </MudPaper>
 </EditForm>
 
-@code {
-    [Parameter, EditorRequired]
-    public BrandFormModel Model { get; set; } = default!;
 
-    [Parameter]
-    public EventCallback<BrandFormModel> OnSubmit { get; set; }
+    @code {
+        [Parameter, EditorRequired]
+        public BrandFormModel Model { get; set; } = default!;
 
-    private Task Submit()
-        => OnSubmit.InvokeAsync(Model);
-}
+        [Parameter]
+        public EventCallback<BrandFormModel> OnSubmit { get; set; }
+
+        [Parameter]
+        public bool IsSaving { get; set; }
+
+        private Task Submit()
+            => OnSubmit.InvokeAsync(Model);
+    }
+

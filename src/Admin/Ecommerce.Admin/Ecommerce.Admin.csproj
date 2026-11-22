@@ -18,6 +18,7 @@
 		<PackageReference Include="Blazor.Storage" />
 		<PackageReference Include="BlazorSortable" />
 		<PackageReference Include="MudBlazor" />
+		<PackageReference Include="Microsoft.AspNetCore.SignalR.Client" />
 		<PackageReference Include="System.IdentityModel.Tokens.Jwt" />
 	</ItemGroup>
 

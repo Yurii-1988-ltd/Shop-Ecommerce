@@ -1,10 +1,7 @@
-using System.Text.Json;
-using System.Text.Json.Serialization;
-using Ecommerce.Admin;
 using Ecommerce.Admin.ApiClients.Shippings;
 using Ecommerce.Admin.ApiClients.Shippings.Api;
 using Ecommerce.Admin.Authentication.Endpoints;
-using Microsoft.AspNetCore.Components.Authorization;
+using Ecommerce.Admin.Notifications;
 
 internal class Program
 {
@@ -17,6 +14,7 @@ internal class Program
             .AddInteractiveServerComponents();
         builder.Services.AddSortable();
         builder.Services.AddMudServices();
+        builder.Services.AddSignalR();
 
         // API Clients
         const string apiBaseAddress = "https://localhost:7125";
@@ -59,30 +57,30 @@ internal class Program
         app.UseAuthorization();
         app.UseAntiforgery();
 
-        // Endpoints
+        // Endpoints & SignalR
+        app.MapHub<AdminNotificationHub>("/hubs/admin-notifications");
+        app.MapAdminNotificationEndpoints();
         app.MapModules();
         app.MapRazorComponents<App>()
             .AddInteractiveServerRenderMode();
 
-        // Diagnostic code to catch ambiguous routes in output console
-        // Додайте вгору файлу, якщо не підтягнулося:
-        // using Microsoft.Extensions.DependencyInjection;
-
-        // Diagnose duplicate routes
-        var dataSources = app.Services.GetServices<EndpointDataSource>();
-        var duplicateRoutes = dataSources
-            .SelectMany(source => source.Endpoints)
-            .OfType<RouteEndpoint>()
-            .Where(endpoint => endpoint.RoutePattern.RawText is not null)
-            .GroupBy(endpoint => endpoint.RoutePattern.RawText, StringComparer.OrdinalIgnoreCase)
-            .Where(group => group.Count() > 1);
-
-        foreach (var group in duplicateRoutes)
+        if (app.Environment.IsDevelopment())
         {
-            Console.WriteLine($"DUPLICATE ROUTE: {group.Key}");
-            foreach (var endpoint in group)
+            var dataSources = app.Services.GetServices<EndpointDataSource>();
+            var duplicateRoutes = dataSources
+                .SelectMany(source => source.Endpoints)
+                .OfType<RouteEndpoint>()
+                .Where(endpoint => endpoint.RoutePattern.RawText is not null)
+                .GroupBy(endpoint => endpoint.RoutePattern.RawText!, StringComparer.OrdinalIgnoreCase)
+                .Where(group => group.Count() > 1);
+
+            foreach (var group in duplicateRoutes)
             {
-                Console.WriteLine($"  -> {endpoint.DisplayName}");
+                Console.WriteLine($"DUPLICATE ROUTE: {group.Key}");
+                foreach (var endpoint in group)
+                {
+                    Console.WriteLine($"  -> {endpoint.DisplayName}");
+                }
             }
         }
 

@@ -89,7 +89,9 @@ var api = builder.AddProject<Projects.Ecommerce_API>(
 builder.AddProject<Projects.Ecommerce_Admin>(
         "ecommerce-admin")
     .WithReference(api)
-    .WaitFor(api);
+    .WithReference(messaging)
+    .WaitFor(api)
+    .WaitFor(messaging);
 
 // 9. Storefront
 builder.AddProject<Projects.Ecommerce_Storefront>(
