@@ -7,6 +7,8 @@ public sealed class MongoContext : IMongoContext
 {
     public IMongoDatabase Database { get; }
 
+    public IMongoClient Client { get; }
+
     public MongoContext(IConfiguration configuration)
     {
         var connectionString = configuration["MongoDb:ConnectionString"]
@@ -14,11 +16,13 @@ public sealed class MongoContext : IMongoContext
 
         var databaseName = configuration["MongoDb:Database"]
                            ?? throw new InvalidOperationException("MongoDb:Database not found");
+       
+        Client = new MongoClient(connectionString);
 
-        var client = new MongoClient(connectionString);
-
-        Database = client.GetDatabase(databaseName);
+        Database = Client.GetDatabase(databaseName);
+        
     }
+
 
     public IMongoCollection<T> GetCollection<T>(string name)
         => Database.GetCollection<T>(name);

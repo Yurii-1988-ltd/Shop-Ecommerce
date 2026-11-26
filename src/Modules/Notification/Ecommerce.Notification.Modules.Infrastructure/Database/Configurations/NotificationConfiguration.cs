@@ -1,4 +1,5 @@
 ﻿
+using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace Ecommerce.Notification.Modules.Infrastructure.Database.Configurations;
@@ -52,15 +53,14 @@ internal sealed class NotificationConfiguration
             .HasMaxLength(100)
             .IsRequired(false);
 
-        // Защита от создания повторных уведомлений
-        // для одного заказа и одного получателя.
+        // Один заказ — один Email для одного получателя.
         builder.HasIndex(n => new
         {
             n.RelatedEntityType,
             n.RelatedEntityId,
             n.Recipient
         })
-            .IsUnique()
-            .HasFilter("\"RelatedEntityId\" IS NOT NULL");
+        .IsUnique()
+        .HasFilter("\"RelatedEntityId\" IS NOT NULL");
     }
 }

@@ -17,7 +17,10 @@ internal class Program
         builder.Services.AddSignalR();
 
         // API Clients
-        const string apiBaseAddress = "https://localhost:7125";
+        var apiBaseAddress = builder.Configuration["ApiClients:BaseUrl"]
+         ?? throw new InvalidOperationException(
+             "ApiClients:BaseUrl is not configured.");
+
         var baseUri = new Uri(apiBaseAddress);
 
         builder.Services.AddHttpClient<ICategoryApiClient, CategoryApiClient>(client => client.BaseAddress = baseUri);
@@ -45,6 +48,7 @@ internal class Program
         builder.Services.AddScoped<AuthenticationService>();
         builder.Services.AddAuthorization();
         builder.Services.AddCascadingAuthenticationState();
+        builder.Services.AddScoped<OrderNotificationState>();
 
         // Modules
         builder.Services.AddModule<AdminModule>(builder.Configuration);

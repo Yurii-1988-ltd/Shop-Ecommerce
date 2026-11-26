@@ -1,4 +1,5 @@
-﻿using Ecommerce.Notification.Modules.Application.Services;
+﻿
+using Ecommerce.Notification.Modules.Application.Abstractions;
 using Ecommerce.Shared.Contracts.IntegrationEvent;
 using MassTransit;
 
@@ -15,10 +16,9 @@ public sealed class OrderCreatedIntegrationEventConsumer(
         var message = context.Message;
 
         logger.LogInformation(
-            "Processing order {OrderId}, CustomerId {CustomerId}, CustomerEmail '{CustomerEmail}'",
+            "Processing order {OrderId}, CustomerId {CustomerId}",
             message.OrderId,
-            message.CustomerId,
-            message.CustomerEmail);
+            message.CustomerId);
 
         var result = await notificationService.SendOrderCreatedAsync(
             message,
@@ -27,11 +27,12 @@ public sealed class OrderCreatedIntegrationEventConsumer(
         if (result.IsFailure)
         {
             logger.LogError(
-                "Failed to send notification for order {OrderId}: {Error}",
+                "Failed to process notification for order {OrderId}. Error: {Error}",
                 message.OrderId,
                 result.Error.Description);
 
             throw new InvalidOperationException(
+                $"Notification processing failed for order {message.OrderId}: " +
                 result.Error.Description);
         }
 
@@ -39,6 +40,4 @@ public sealed class OrderCreatedIntegrationEventConsumer(
             "Notification for order {OrderId} processed successfully",
             message.OrderId);
     }
-    
-    
 }

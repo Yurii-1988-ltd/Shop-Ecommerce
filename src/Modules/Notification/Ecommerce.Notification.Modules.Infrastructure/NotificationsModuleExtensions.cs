@@ -1,8 +1,11 @@
-﻿using Ecommerce.Notification.Modules.Infrastructure.Adapters;
+﻿
+using Ecommerce.Notification.Modules.Infrastructure.Adapters;
 using Ecommerce.Notification.Modules.Infrastructure.Configuration;
 using Ecommerce.Notification.Modules.Infrastructure.Services;
 using Ecommerce.Notification.Modules.Infrastructure.Templates;
+using System.Net;
 using System.Net.Http.Headers;
+using System.Net.Mail;
 
 namespace Ecommerce.Notification.Modules.Infrastructure;
 
@@ -37,9 +40,7 @@ public static class NotificationsModuleExtensions
         });
 
         // 3. MassTransit
-        services.AddCustomTransit(
-            config,
-            typeof(NotificationsModuleExtensions).Assembly);
+        
 
         // 4. SMTP configuration
         var smtpOptions = config
@@ -49,15 +50,30 @@ public static class NotificationsModuleExtensions
                 "SmtpOptions configuration is not configured.");
 
         // 5. FluentEmail + SMTP
-        // Liquid rendering is handled by our custom
-        // IEmailTemplateRenderer implementation.
         services
-            .AddFluentEmail(
-                smtpOptions.FromEmail,
-                smtpOptions.FromName)
-            .AddSmtpSender(
-                smtpOptions.Host,
-                smtpOptions.Port);
+     .AddFluentEmail(
+         smtpOptions.FromEmail,
+         smtpOptions.FromName)
+     .AddSmtpSender(() =>
+     {
+         var smtpClient = new SmtpClient(
+             smtpOptions.Host,
+             smtpOptions.Port)
+         {
+             EnableSsl = smtpOptions.UseSsl,
+             UseDefaultCredentials = false,
+             DeliveryMethod = SmtpDeliveryMethod.Network
+         };
+
+         if (!string.IsNullOrWhiteSpace(smtpOptions.Username))
+         {
+             smtpClient.Credentials = new NetworkCredential(
+                 smtpOptions.Username,
+                 smtpOptions.Password);
+         }
+
+         return smtpClient;
+     });
 
         // 6. Application services
         services.AddScoped<
@@ -80,38 +96,46 @@ public static class NotificationsModuleExtensions
             INotificationService,
             NotificationService>();
 
-        // 7. Admin real-time alert client
-        var adminBaseUrl = config["AdminNotifications:BaseUrl"]
-            ?? throw new InvalidOperationException(
-                "AdminNotifications:BaseUrl is not configured.");
-        services.AddHttpClient<IAdminOrderAlertSender, AdminOrderAlertHttpClient>(client =>
+        // 7. Admin notification client
+      
+
+        var adminBaseUrl = config["AdminNotifications:BaseUrl"];
+
+        if (!Uri.TryCreate(
+                adminBaseUrl,
+                UriKind.Absolute,
+                out var adminUri) ||
+            (adminUri.Scheme != Uri.UriSchemeHttp &&
+             adminUri.Scheme != Uri.UriSchemeHttps))
         {
-            client.BaseAddress = new Uri(adminBaseUrl, UriKind.Absolute);
-            client.Timeout = TimeSpan.FromSeconds(10);
-        });
+            throw new InvalidOperationException(
+                "AdminNotifications:BaseUrl must be a valid absolute HTTP/HTTPS URL.");
+        }
 
-        var internalApiKey = config["AdminNotifications:InternalApiKey"];
+        var internalApiKey = config[
+            "AdminNotifications:InternalApiKey"];
 
-        services
-            .AddHttpClient<
-                IAdminOrderAlertSender,
-                AdminOrderAlertHttpClient>(client =>
-                {
-                    client.BaseAddress = new Uri(
-                        adminBaseUrl,
-                        UriKind.Absolute);
-                    client.Timeout = TimeSpan.FromSeconds(10);
-                    client.DefaultRequestHeaders.Accept.Add(
-                        new MediaTypeWithQualityHeaderValue("application/json"));
+        if (string.IsNullOrWhiteSpace(internalApiKey))
+        {
+            throw new InvalidOperationException(
+                "AdminNotifications:InternalApiKey is not configured.");
+        }
 
-                    if (!string.IsNullOrWhiteSpace(internalApiKey))
-                    {
-                        client.DefaultRequestHeaders.Add(
-                            "X-Internal-Api-Key",
-                            internalApiKey);
-                    }
-                });
+        services.AddHttpClient<
+            IAdminOrderAlertSender,
+            AdminOrderAlertHttpClient>(client =>
+            {
+                client.BaseAddress = adminUri;
+                client.Timeout = TimeSpan.FromSeconds(10);
 
+                client.DefaultRequestHeaders.Accept.Add(
+                    new MediaTypeWithQualityHeaderValue(
+                        "application/json"));
+
+                client.DefaultRequestHeaders.Add(
+                    "X-Internal-Api-Key",
+                    internalApiKey);
+            });
 
         return services;
     }
@@ -119,7 +143,7 @@ public static class NotificationsModuleExtensions
     public static async Task ApplyNotificationsMigrationsAsync(
         this IHost host)
     {
-        using var scope = host.Services.CreateScope();
+        await using var scope = host.Services.CreateAsyncScope();
 
         var context = scope.ServiceProvider
             .GetRequiredService<NotificationsContext>();

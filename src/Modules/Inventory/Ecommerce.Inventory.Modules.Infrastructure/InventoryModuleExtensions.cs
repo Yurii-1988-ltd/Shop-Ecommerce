@@ -1,7 +1,4 @@
-﻿
-
-
-using Ecommerce.Inventory.Modules.Application.Features.GetInventoryReport;
+﻿using Ecommerce.Inventory.Modules.Application.Features.GetInventoryReport;
 using Ecommerce.Inventory.Modules.Infrastructure.Database.Queries;
 using Export.Infrastructure;
 using Microsoft.AspNetCore.Builder;

@@ -1,15 +1,14 @@
-
+using Ecommerce.API.Swagger;
+using Ecommerce.Infrastructure.Messaging;
 using Ecommerce.Inventory.Modules.Infrastructure;
-using Ecommerce.Notification.Modules.Presentation.Notifications;
-using Export.Infrastructure;
-using Ecommerce.Notification.Modules.Infrastructure;
-
-using QuestPDF.Infrastructure;
 using Ecommerce.Localization.Modules.Infrastructure;
 using Ecommerce.Localization.Modules.Presentation;
-using Ecommerce.API.Swagger;
+using Ecommerce.Notification.Modules.Infrastructure;
+using Ecommerce.Notification.Modules.Presentation.Notifications;
 using Ecommerce.Promotions.Modules.Presentation.Promotions;
 using Ecommerce.Shippings.Modules.Presentation;
+using Export.Infrastructure;
+using QuestPDF.Infrastructure;
 
 internal class Program
 {
@@ -32,6 +31,10 @@ internal class Program
             typeof(IPipelineBehavior<,>),
             typeof(ValidationBehavior<,>));
 
+        builder.Services.AddCustomTransit(
+            builder.Configuration,
+            typeof(NotificationsModuleExtensions).Assembly);
+
         builder.Services
             .AddModule<UsersModule>(builder.Configuration)
             .AddModule<IdentityModule>(builder.Configuration)
@@ -45,9 +48,6 @@ internal class Program
             .AddModule<ShippingModule>(builder.Configuration);
 
 
-          
-
-
         builder.Services.AddSingleton<IMongoContext, MongoContext>();
 
         builder.Services.ConfigureHttpJsonOptions(options =>
@@ -57,6 +57,7 @@ internal class Program
 
             options.SerializerOptions.PropertyNameCaseInsensitive = true;
         });
+
 
         var app = builder.Build();
         await app.ApplyNotificationsMigrationsAsync();

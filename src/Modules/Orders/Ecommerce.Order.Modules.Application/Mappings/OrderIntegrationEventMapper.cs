@@ -1,4 +1,5 @@
 ﻿
+using Ecommerce.Domain.ValueObjects;
 using Ecommerce.Shared.Contracts.IntegrationEvent;
 
 namespace Ecommerce.Order.Modules.Application.Mappings;
@@ -6,11 +7,16 @@ namespace Ecommerce.Order.Modules.Application.Mappings;
 internal static class OrderIntegrationEventMapper
 {
     public static OrderCreatedIntegrationEvent ToOrderCreatedEvent(
-        this Domain.Entities.Order order,
-        decimal totalAmount)
+         this Domain.Entities.Order order,
+         Money totalAmount)
     {
         var items = order.Items
-            .Select(item => item.ToOrderCreatedItemEvent())
+            .Select(item => new OrderCreatedItemIntegrationEvent(
+                ProductId: item.ProductId,
+                ProductName: item.ProductName,
+                Sku: item.SKU,
+                UnitPrice: item.UnitPrice.Amount,
+                Quantity: item.Quantity))
             .ToArray();
 
         return new OrderCreatedIntegrationEvent(
@@ -18,8 +24,8 @@ internal static class OrderIntegrationEventMapper
             OrderNumber: order.OrderNumber,
             CustomerId: order.CustomerId,
             CustomerEmail: order.CustomerEmail,
-            TotalAmount: totalAmount,
-            Currency: order.Currency,
+            TotalAmount: totalAmount.Amount,
+            Currency: totalAmount.Currency,
             Items: items,
             CreatedAtUtc: order.CreatedAtUtc);
     }

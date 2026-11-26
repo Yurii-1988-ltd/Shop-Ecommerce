@@ -1,4 +1,5 @@
 ﻿
+using Ecommerce.Domain.Errors;
 using MongoDB.Bson.Serialization.Attributes;
 
 namespace Ecommerce.Order.Modules.Domain.Entities;
@@ -54,11 +55,15 @@ public sealed class Order : Entity
         CustomerEmail = customerEmail;
         OrderNumber = orderNumber;
         Slug = slug;
-        ShippingAddress = shippingAddress ?? throw new ArgumentNullException(nameof(shippingAddress));
+
+        ShippingAddress = shippingAddress
+            ?? throw new ArgumentNullException(nameof(shippingAddress));
 
         Currency = string.IsNullOrWhiteSpace(currency)
-            ? CurrencyConstant.USD
-            : currency.ToUpperInvariant();
+            ? CurrencyConstant.UAH
+            : currency.Trim().ToUpperInvariant();
+
+        ShippingCost = Money.Zero(Currency);
 
         Status = OrderStatus.Draft;
         CreatedAtUtc = DateTime.UtcNow;
@@ -127,6 +132,15 @@ public sealed class Order : Entity
 
         return total;
     }
+    public Result<Money> GetGrandTotal()
+    {
+        var itemsTotal = GetTotalAmount();
+
+        if (itemsTotal.IsFailure)
+            return Result.Failure<Money>(itemsTotal.Error);
+
+        return itemsTotal.Value.Add(ShippingCost);
+    }
 
     public Result AddItem(
         Guid productId,
@@ -135,6 +149,16 @@ public sealed class Order : Entity
         Money price,
         int quantity)
     {
+        if (price is null)
+            return OrderErrors.InvalidPrice;
+
+        if (!string.Equals(
+            price.Currency,
+            Currency,
+            StringComparison.OrdinalIgnoreCase))
+        {
+            return MoneyErrors.CurrencyMismatch;
+        }
         if (Status != OrderStatus.Draft)
         {
             return OrderErrors.OrderCannotBeModified(Status);
@@ -364,6 +388,14 @@ public sealed class Order : Entity
 
         if (shippingCost is null || shippingCost.Amount < 0)
             return OrderErrors.InvalidShippingCost;
+
+        if (!string.Equals(
+            shippingCost.Currency,
+            Currency,
+            StringComparison.OrdinalIgnoreCase))
+        {
+            return MoneyErrors.CurrencyMismatch;
+        }
 
         if (string.IsNullOrWhiteSpace(recipientPhone))
             return OrderErrors.RecipientPhoneIsRequired;

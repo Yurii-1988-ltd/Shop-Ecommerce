@@ -1,8 +1,7 @@
 ﻿
-
 using System.Net.Http.Json;
-namespace Ecommerce.Notification.Modules.Infrastructure.Services;
 
+namespace Ecommerce.Notification.Modules.Infrastructure.Services;
 
 internal sealed class AdminOrderAlertHttpClient(
     HttpClient httpClient,
@@ -20,7 +19,24 @@ internal sealed class AdminOrderAlertHttpClient(
                 request,
                 cancellationToken);
 
+            if (!response.IsSuccessStatusCode)
+            {
+                var responseBody = await response.Content.ReadAsStringAsync(
+                    cancellationToken);
+
+                logger.LogError(
+                    "Admin API returned HTTP {StatusCode} for order {OrderId}. Response: {Response}",
+                    (int)response.StatusCode,
+                    request.OrderId,
+                    responseBody);
+            }
+
             response.EnsureSuccessStatusCode();
+        }
+        catch (OperationCanceledException)
+            when (cancellationToken.IsCancellationRequested)
+        {
+            throw;
         }
         catch (Exception ex)
         {

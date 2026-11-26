@@ -1,4 +1,5 @@
-﻿using Ecommerce.Presentation;
+﻿
+using Ecommerce.Presentation;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -19,9 +20,12 @@ public static class ModuleRegistration
         return services;
     }
 
-    public static WebApplication MapModules(this WebApplication app)
+    public static WebApplication MapModules(
+        this WebApplication app)
     {
-        foreach (var module in app.Services.GetServices<IModule>())
+        var modules = app.Services.GetServices<IModule>();
+
+        foreach (var module in modules)
         {
             module.MapEndpoints(app);
         }

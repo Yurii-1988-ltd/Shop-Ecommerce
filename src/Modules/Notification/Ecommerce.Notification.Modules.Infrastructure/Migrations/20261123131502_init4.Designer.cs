@@ -12,7 +12,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace Ecommerce.Notification.Modules.Infrastructure.Migrations
 {
     [DbContext(typeof(NotificationsContext))]
-    [Migration("20261122194926_init4")]
+    [Migration("20261123131502_init4")]
     partial class init4
     {
         /// <inheritdoc />
