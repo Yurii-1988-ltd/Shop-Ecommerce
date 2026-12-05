@@ -48,7 +48,7 @@ internal class Program
             .AddModule<ShippingModule>(builder.Configuration);
 
 
-        builder.Services.AddSingleton<IMongoContext, MongoContext>();
+    //   builder.Services.AddSingleton<IMongoContext, MongoContext>();
 
         builder.Services.ConfigureHttpJsonOptions(options =>
         {

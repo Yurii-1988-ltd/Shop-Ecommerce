@@ -59,7 +59,7 @@ internal sealed class InventoryApiClient(
             new InventoryQuantityRequest(quantity),
             cancellationToken);
 
-      await EnsureSuccessAsync(response, cancellationToken);;
+      await EnsureSuccessAsync(response, cancellationToken);
     }
 
     public async Task<byte[]> ExportExcelAsync(
@@ -129,5 +129,37 @@ internal sealed class InventoryApiClient(
 
         throw new HttpRequestException(
             $"Request failed with status code {response.StatusCode}");
+
+    }
+    public async Task<IReadOnlyCollection<InventoryStockDto>>
+     GetByProductIdsAsync(
+         IReadOnlyCollection<Guid> productIds,
+         CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(productIds);
+
+        var ids = productIds
+            .Where(id => id != Guid.Empty)
+            .Distinct()
+            .ToArray();
+
+        if (ids.Length == 0)
+            return [];
+
+        var query = string.Join(
+            "&",
+            ids.Select(id =>
+                $"productIds={Uri.EscapeDataString(id.ToString())}"));
+
+        using var response = await httpClient.GetAsync(
+            $"{Inventories}/by-product-ids?{query}",
+            cancellationToken);
+
+        await EnsureSuccessAsync(response, cancellationToken);
+
+        return await response.Content.ReadFromJsonAsync<
+            IReadOnlyCollection<InventoryStockDto>>(
+                cancellationToken)
+            ?? [];
     }
 }

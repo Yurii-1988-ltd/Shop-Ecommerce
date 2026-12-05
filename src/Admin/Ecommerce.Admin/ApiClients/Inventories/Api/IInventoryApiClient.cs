@@ -41,4 +41,7 @@ public interface IInventoryApiClient
 
     Task<byte[]> ExportPdfAsync(
         CancellationToken cancellationToken = default);
+    Task<IReadOnlyCollection<InventoryStockDto>> GetByProductIdsAsync(
+    IReadOnlyCollection<Guid> productIds,
+    CancellationToken cancellationToken = default);
 }

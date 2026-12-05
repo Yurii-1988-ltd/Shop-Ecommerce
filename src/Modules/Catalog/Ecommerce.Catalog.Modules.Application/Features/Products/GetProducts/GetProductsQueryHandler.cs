@@ -1,11 +1,10 @@
 ﻿using Ardalis.Specification.EntityFrameworkCore; // Или Ardalis.Specification.IQueryable
-using Ecommerce.Application.CQRS;
 using Ecommerce.Application.Pagination;
 using Ecommerce.Catalog.Modules.Application.Abstractions.Data;
 using Ecommerce.Catalog.Modules.Application.Mapping;
+using Ecommerce.Catalog.Modules.Application.Responses;
 using Ecommerce.Catalog.Modules.Domain.Entities;
 using Ecommerce.Catalog.Modules.Domain.Specifications;
-using Ecommerce.Domain.Domain;
 using MongoDB.Driver;
 using MongoDB.Driver.Linq;
 
@@ -32,7 +31,8 @@ internal sealed class GetProductsQueryHandler(
 
         // 2. Получаем IQueryable от MongoDB
         var query = context.Products.AsQueryable();
-
+      
+     
         // Если есть поисковый запрос по строке, добавляем его в LINQ-цепочку
         if (!string.IsNullOrWhiteSpace(request.Search))
         {
@@ -43,8 +43,6 @@ internal sealed class GetProductsQueryHandler(
                 x.ProductNumber.ToLower().Contains(search));
         }
 
-        // 3. Подсчет общего количества ДО применения Skip/Take (пагинации)
-        // Применяем спецификацию БЕЗ учета Skip/Take для Count
         var countSpec = new ProductFilterAndSortSpec(
             categoryId: request.CategoryId,
             brandId: request.BrandId,
@@ -52,8 +50,8 @@ internal sealed class GetProductsQueryHandler(
             maxPrice: request.MaxPrice,
             inStockOnly: request.InStockOnly,
             sortOption: request.SortOption,
-            page: 0,       // Сбрасываем пагинацию
-            pageSize: 0);  // чтобы посчитать общее кол-во
+            page: 0,       
+            pageSize: 0);  
 
         var totalCountQuery = SpecificationEvaluator.Default.GetQuery(query, countSpec);
         var totalCount = await totalCountQuery.CountAsync(cancellationToken);

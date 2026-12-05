@@ -28,6 +28,7 @@
 	<ItemGroup>
 		<ProjectReference Include="..\..\..\BuildingBlocks\Ecommerce.Infrastructure\Ecommerce.Infrastructure.csproj" />
 		<ProjectReference Include="..\..\..\BuildingBlocks\Export\Export.Infrastructure\Export.Infrastructure.csproj" />
+		<ProjectReference Include="..\..\..\BuildingBlocks\Shared\Ecommerce.Shared.Contracts\Ecommerce.Shared.Contracts.csproj" />
 		<ProjectReference Include="..\Ecommerce.Inventory.Modules.Application\Ecommerce.Inventory.Modules.Application.csproj" />
 	</ItemGroup>
 

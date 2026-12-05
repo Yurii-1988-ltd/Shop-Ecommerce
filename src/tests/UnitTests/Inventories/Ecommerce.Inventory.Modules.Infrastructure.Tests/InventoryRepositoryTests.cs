@@ -1,6 +1,7 @@
 ﻿
 
 using Ecommerce.Inventory.Modules.Domain.Entities;
+using Ecommerce.Inventory.Modules.Infrastructure.Repositories;
 using FluentAssertions;
 using Microsoft.EntityFrameworkCore;
 using Xunit;

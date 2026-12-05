@@ -1,4 +1,5 @@
-﻿using Ecommerce.Catalog.Modules.Application.Features.Products.CreateProduct;
+﻿
+using Ecommerce.Catalog.Modules.Application.Features.Products.CreateProduct;
 using Ecommerce.Localization.Abstractions.Abstractions;
 
 namespace Ecommerce.Catalog.Modules.Presentation.Products;
@@ -20,14 +21,20 @@ internal sealed class CreateProductEndpoint
                 request.Description,
                 request.Sku,
                 request.Price,
-                request.Currency);
+                request.Currency,
+                request.StockQuantity,
+                request.MinimumQuantity);
 
-            var result = await sender.Send(command, cancellationToken);
+            var result = await sender.Send(
+                command,
+                cancellationToken);
 
             if (result.IsSuccess)
+            {
                 return Results.Created(
                     $"/products/{result.Value}",
                     result.Value);
+            }
 
             var error = result.Error;
 
@@ -54,10 +61,10 @@ internal sealed class CreateProductEndpoint
     }
 }
 
-
 public sealed class CreateProductRequest
 {
     public string Name { get; set; } = string.Empty;
+
     public string ProductNumber { get; set; } = string.Empty;
 
     public string Description { get; set; } = string.Empty;
@@ -66,5 +73,10 @@ public sealed class CreateProductRequest
 
     public decimal Price { get; set; }
 
-    public string Currency { get; set; } = string.Empty;
+    public string Currency { get; set; } = "UAH";
+
+    public int StockQuantity { get; set; }
+
+    public int MinimumQuantity { get; set; }
 }
+

@@ -26,4 +26,13 @@ public  class InventoryErrors
          "Inventory.AlreadyExists",
          "Inventory already exists.",
          ErrorType.Conflict);
+    public static Error SkuAlreadyExists =>
+    new("Inventory.SkuAlreadyExists",
+        "An inventory item with this SKU already exists.",
+        ErrorType.Conflict);
+
+    public static Error SkuMismatch =>
+        new("Inventory.SkuMismatch",
+            "The SKU does not match the existing inventory item.",
+            ErrorType.Conflict);
 }

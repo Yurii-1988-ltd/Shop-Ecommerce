@@ -52,15 +52,15 @@ var notification = postgres.AddDatabase("notifications");
 var localization = postgres.AddDatabase("localizations");
 var shipping = postgres.AddDatabase("shippings");
 // 5. MongoDB
+
 #pragma warning disable ASPIREMONGODB001
+
 
 var mongo = builder.AddMongoDB("mongo")
     .WithDataVolume()
     .WithReplicaSet("rs0");
-var mongoEndpoint = mongo.GetEndpoint("tcp");
 
 #pragma warning restore ASPIREMONGODB001
-
 
 var catalog = mongo.AddDatabase("Catalog");
 var cart = mongo.AddDatabase("Cart");

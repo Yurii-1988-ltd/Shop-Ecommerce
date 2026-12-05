@@ -11,7 +11,7 @@ public sealed class CatalogDatabase : ICatalogDatabase
     public IMongoCollection<Category> Categories { get; }
     public IMongoCollection<Brand> Brands { get; }
 
-    public CatalogDatabase(IMongoContext context)
+    public CatalogDatabase([FromKeyedServices("catalog")] IMongoContext context)
     {
         Products = context.GetCollection<Product>("Products");
         Categories = context.GetCollection<Category>("Categories");

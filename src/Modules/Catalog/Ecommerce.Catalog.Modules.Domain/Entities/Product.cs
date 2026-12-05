@@ -51,17 +51,21 @@ public sealed class Product : Entity
     }
 
     public static Result<Product> Create(
-        string name,
-        string productNumber,
-        string sku,
-        Money price,
-        string description = "")
+       string name,
+       string productNumber,
+       string sku,
+       Money price,
+       string description = "",
+       int stockQuantity = 0)
     {
         if (string.IsNullOrWhiteSpace(name))
             return ProductErrors.NameIsRequired;
 
         if (string.IsNullOrWhiteSpace(sku))
             return ProductErrors.SkuIsRequired;
+
+        if (stockQuantity < 0)
+            return ProductErrors.NegativeStockQuantity;
 
         var product = new Product
         {
@@ -71,12 +75,13 @@ public sealed class Product : Entity
             Sku = sku.Trim().ToUpperInvariant(),
             Price = price,
             Description = description,
-            StockQuantity = 0,
+            StockQuantity = stockQuantity,
             IsActive = true,
             CreatedAtUtc = DateTime.UtcNow
         };
 
-        product.AddDomainEvent(new ProductCreatedDomainEvent(product.Id));
+        product.AddDomainEvent(
+            new ProductCreatedDomainEvent(product.Id));
 
         return product;
     }

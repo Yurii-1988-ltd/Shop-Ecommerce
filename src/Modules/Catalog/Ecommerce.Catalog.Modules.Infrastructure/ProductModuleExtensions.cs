@@ -1,7 +1,4 @@
-﻿
-
-
-using Ecommerce.Application.Mappings;
+﻿using Ecommerce.Application.Mappings;
 using Ecommerce.Catalog.Contracts.Products;
 using Ecommerce.Catalog.Modules.Infrastructure.Services;
 using Ecommerce.Mongo;
@@ -11,21 +8,24 @@ namespace Ecommerce.Catalog.Modules.Infrastructure;
 
 public static class ProductModuleExtensions
 {
-    public static IServiceCollection AddCatalogModule(this IServiceCollection services,IConfiguration configuration)
+    public static IServiceCollection AddCatalogModule(
+        this IServiceCollection services,
+        IConfiguration configuration)
     {
-        services.AddMongo(configuration);
+        services.AddMongoConfiguration(configuration);
         services.AddApplication();
-        return services;
 
+        return services;
     }
-    public static IServiceCollection AddMongo(
-     this IServiceCollection services,
-     IConfiguration configuration)
+
+    private static IServiceCollection AddMongoConfiguration(
+        this IServiceCollection services,
+        IConfiguration configuration)
     {
         MongoMappings.Register();
         MoneyMapping.Register();
 
-        services.AddMongo();
+        services.AddMongo(configuration, "catalog", "Ecommerce");
 
         services.Configure<LocalStorageOptions>(
             configuration.GetSection(LocalStorageOptions.SectionName));
@@ -33,28 +33,33 @@ public static class ProductModuleExtensions
         services.Configure<FileStorageOptions>(
             configuration.GetSection(FileStorageOptions.SectionName));
 
-        // Repositories
         services.AddScoped<IProductRepository, ProductRepository>();
         services.AddScoped<ICategoryRepository, CategoryRepository>();
         services.AddScoped<ICatalogQueries, CatalogQueries>();
         services.AddScoped<IBrandRepository, BrandRepository>();
+
         services.AddSingleton<ICatalogDatabase, CatalogDatabase>();
+
         services.AddScoped<IFileStorage, LocalFileStorage>();
         services.AddScoped<IFileValidator, FileValidator>();
 
         return services;
     }
-    private static IServiceCollection AddApplication(this IServiceCollection services)
+
+    private static IServiceCollection AddApplication(
+        this IServiceCollection services)
     {
         services.AddMediatR(cfg =>
-    cfg.RegisterServicesFromAssembly(typeof(CreateCatalogCommand).Assembly));
+            cfg.RegisterServicesFromAssembly(
+                typeof(CreateCatalogCommand).Assembly));
 
         return services;
     }
-    public static WebApplication UseWebApplicationExtensions(this WebApplication app)
+
+    public static WebApplication UseWebApplicationExtensions(
+        this WebApplication app)
     {
         app.UseAntiforgery();
         return app;
-
     }
 }

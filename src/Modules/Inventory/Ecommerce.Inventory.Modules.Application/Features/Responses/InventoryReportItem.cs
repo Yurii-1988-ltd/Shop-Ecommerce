@@ -1,4 +1,4 @@
-﻿namespace Ecommerce.Inventory.Modules.Application.Responses;
+﻿namespace Ecommerce.Inventory.Modules.Application.Features.Responses;
 
 public sealed record InventoryReportItem(
     Guid InventoryItemId,

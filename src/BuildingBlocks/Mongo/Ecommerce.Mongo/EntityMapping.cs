@@ -3,20 +3,20 @@ using MongoDB.Bson.Serialization;
 
 public static class EntityMapping
 {
+    private static bool _registered;
+
     public static void Register()
     {
-        if (BsonClassMap.IsClassMapRegistered(typeof(Entity)))
+        if (_registered)
             return;
 
-        BsonClassMap.RegisterClassMap<Entity>(cm =>
+        BsonClassMap.RegisterClassMap<Entity>(map =>
         {
-            cm.AutoMap();
-            cm.MapIdMember(x => x.Id);
+            map.AutoMap();
 
-            // Ignore Domain Events when persisting to MongoDB
-            cm.UnmapProperty(x => x.DomainEvents);
-
-            cm.SetIgnoreExtraElements(true);
+            map.MapIdMember(x => x.Id);
         });
+
+        _registered = true;
     }
 }

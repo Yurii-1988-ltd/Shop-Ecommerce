@@ -1,5 +1,6 @@
 ﻿using Ecommerce.Application.Pagination;
 using Ecommerce.Catalog.Modules.Application.Features.Products.GetProducts;
+using Ecommerce.Catalog.Modules.Application.Responses;
 using Ecommerce.Domain.Enums;
 
 

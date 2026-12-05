@@ -25,7 +25,7 @@ public static class CartModuleExtensions
         CartMapping.Register();
  
 
-        services.AddMongo();
+        services.AddMongo(configuration,"cart", "Ecommerce");
 
 
         return services;

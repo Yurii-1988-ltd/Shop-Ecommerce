@@ -1,28 +1,41 @@
-﻿using Microsoft.Extensions.Configuration;
+﻿
 using MongoDB.Driver;
 
 namespace Ecommerce.Mongo;
 
 public sealed class MongoContext : IMongoContext
 {
-    public IMongoDatabase Database { get; }
-
     public IMongoClient Client { get; }
 
-    public MongoContext(IConfiguration configuration)
-    {
-        var connectionString = configuration["MongoDb:ConnectionString"]
-                               ?? throw new InvalidOperationException("MongoDb:ConnectionString not found");
+    public IMongoDatabase Database { get; }
 
-        var databaseName = configuration["MongoDb:Database"]
-                           ?? throw new InvalidOperationException("MongoDb:Database not found");
-       
+    public MongoContext(
+        string connectionString,
+        string databaseName)
+    {
+        if (string.IsNullOrWhiteSpace(connectionString))
+            throw new ArgumentException(
+                "MongoDB connection string cannot be empty.",
+                nameof(connectionString));
+
+        if (string.IsNullOrWhiteSpace(databaseName))
+            throw new ArgumentException(
+                "MongoDB database name cannot be empty.",
+                nameof(databaseName));
+
         Client = new MongoClient(connectionString);
 
         Database = Client.GetDatabase(databaseName);
-        
-    }
+        var mongoUrl = new MongoUrl(connectionString);
 
+        Console.WriteLine("========== MONGO DIAGNOSTICS ==========");
+        Console.WriteLine($"Database: {databaseName}");
+        Console.WriteLine($"Server: {mongoUrl.Server}");
+        Console.WriteLine($"ReplicaSet: {mongoUrl.ReplicaSetName}");
+        Console.WriteLine($"DirectConnection: {mongoUrl.DirectConnection}");
+        Console.WriteLine($"TLS: {mongoUrl.UseTls}");
+        Console.WriteLine("=======================================");
+    }
 
     public IMongoCollection<T> GetCollection<T>(string name)
         => Database.GetCollection<T>(name);

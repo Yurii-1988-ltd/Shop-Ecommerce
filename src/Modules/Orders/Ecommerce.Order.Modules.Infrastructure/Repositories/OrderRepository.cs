@@ -11,7 +11,7 @@ namespace Ecommerce.Order.Modules.Infrastructure.Repositories;
 internal sealed class OrderRepository : IOrderRepository
 {
     private readonly IMongoCollection<Domain.Entities.Order> _collection;
-    public OrderRepository(IMongoContext context)
+    public OrderRepository([FromKeyedServices("order")] IMongoContext context)
     {
         _collection = context.GetCollection<Domain.Entities.Order>("orders");
         

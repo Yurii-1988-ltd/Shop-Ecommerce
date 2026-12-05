@@ -7,9 +7,10 @@ internal sealed class ProductRepository : IProductRepository
 {
     private readonly IMongoCollection<Product> _collection;
 
-    public ProductRepository(IMongoContext context)
+    public ProductRepository([FromKeyedServices("catalog")] IMongoContext context)
     {
-        _collection = context.Database.GetCollection<Product>("Products");
+        _collection = context.GetCollection<Product>("Products");
+      
     }
 
     public async Task<Product?> GetByIdAsync(Guid id, CancellationToken cancellationToken)
@@ -41,16 +42,12 @@ internal sealed class ProductRepository : IProductRepository
         return _collection.DeleteOneAsync(
             x => x.Id == id, cancellationToken);
     }
-    public async Task<bool> ExistOrderNumberAsync(string orderNumber, CancellationToken cancellationToken = default)
+    public async Task<bool> ExistOrderNumberAsync(
+     string orderNumber,
+     CancellationToken cancellationToken = default)
     {
-        var model = new CreateIndexModel<Domain.Entities.Product>(
-      Builders<Domain.Entities.Product>.IndexKeys.Ascending(x => x.ProductNumber),
-      new CreateIndexOptions
-      {
-          Unique = true
-      });
-
-        await _collection.Indexes.CreateOneAsync(model);
-        return true;
+        return await _collection
+            .Find(x => x.ProductNumber == orderNumber)
+            .AnyAsync(cancellationToken);
     }
 }

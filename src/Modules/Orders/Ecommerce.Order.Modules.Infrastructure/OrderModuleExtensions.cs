@@ -28,7 +28,7 @@ public static class OrderModuleExtensions
         OrderItemMapping.Register();
         OrderMapping.Register();
 
-        services.AddMongo();
+        services.AddMongo(configuration,"order","Ecommerce");
 
         return services;
     }

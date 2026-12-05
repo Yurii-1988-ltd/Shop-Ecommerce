@@ -1,5 +1,5 @@
 ﻿using Ecommerce.Inventory.Modules.Application.Features.GetInventoryReport;
-using Ecommerce.Inventory.Modules.Application.Responses;
+using Ecommerce.Inventory.Modules.Application.Features.Responses;
 using MediatR;
 
 namespace Ecommerce.Inventory.Modules.Presentation.Inventory;

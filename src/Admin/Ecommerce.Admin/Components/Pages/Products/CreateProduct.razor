@@ -1,5 +1,4 @@
 ﻿@page "/products/create"
-
 @using Ecommerce.Admin.ApiClients.Catalog.Contracts
 
 <PageTitle>Create Product</PageTitle>
@@ -8,7 +7,6 @@
             Subtitle="Add a new product to your catalog" />
 
 <MudPaper Class="product-create-card" Elevation="0">
-
     <div class="product-create-header">
         <MudText Typo="Typo.h6" Class="product-create-title">
             Product information
@@ -25,7 +23,6 @@
         <ProductForm Model="Model"
                      OnSubmit="AddProduct" />
     </div>
-
 </MudPaper>
 
 @code {
@@ -39,7 +36,9 @@
             Description = model.Description ?? string.Empty,
             Sku = model.Sku,
             Price = model.Price,
-            Currency = model.Currency
+            Currency = model.Currency,
+            StockQuantity = model.StockQuantity,
+            MinimumQuantity = model.MinimumQuantity
         };
 
         await CatalogApi.CreateAsync(request);

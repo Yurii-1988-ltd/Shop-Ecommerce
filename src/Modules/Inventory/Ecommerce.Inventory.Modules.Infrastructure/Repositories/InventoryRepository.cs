@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿namespace Ecommerce.Inventory.Modules.Infrastructure.Repositories;
 
 public sealed class InventoryRepository
     : IInventoryRepository
@@ -35,5 +35,23 @@ public sealed class InventoryRepository
             .FirstOrDefaultAsync(
                 x => x.ProductId == productId,
                 cancellationToken);
+    }
+    public async Task<InventoryItem?> GetBySkuAsync(
+    string sku,
+    CancellationToken cancellationToken = default)
+    {
+        return await context.Inventories
+            .FirstOrDefaultAsync(
+                x => x.SKU == sku,
+                cancellationToken);
+    }
+    public async Task<IReadOnlyCollection<InventoryItem>> GetByProductIdsAsync(
+    IReadOnlyCollection<Guid> productIds,
+    CancellationToken cancellationToken = default)
+    {
+        return await context.Inventories
+            .AsNoTracking()
+            .Where(x => productIds.Contains(x.ProductId))
+            .ToListAsync(cancellationToken);
     }
 }

@@ -8,7 +8,7 @@ namespace Ecommerce.Catalog.Modules.Infrastructure.Repositories
     {
         private readonly IMongoCollection<Brand> _collection;
 
-        public BrandRepository(IMongoContext context)
+        public BrandRepository([FromKeyedServices("catalog")] IMongoContext context)
         {
             _collection = context.Database.GetCollection<Brand>("Brands");
         }

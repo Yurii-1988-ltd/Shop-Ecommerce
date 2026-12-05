@@ -13,5 +13,11 @@ public interface IInventoryRepository
     Task<InventoryItem?>GetByProductByIdAsync(
         Guid productId,
         CancellationToken cancellationToken = default);
+    Task<InventoryItem?> GetBySkuAsync(
+    string sku,
+    CancellationToken cancellationToken = default);
+    Task<IReadOnlyCollection<InventoryItem>> GetByProductIdsAsync(
+    IReadOnlyCollection<Guid> productIds,
+    CancellationToken cancellationToken = default);
 
 }

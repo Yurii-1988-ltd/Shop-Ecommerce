@@ -10,7 +10,7 @@ internal sealed class CategoryRepository : ICategoryRepository
 {
     private readonly IMongoCollection<Category> _collection;
 
-    public CategoryRepository(IMongoContext context)
+    public CategoryRepository([FromKeyedServices("catalog")]IMongoContext context)
     {
         _collection = context.Database.GetCollection<Category>("Categories");
     }

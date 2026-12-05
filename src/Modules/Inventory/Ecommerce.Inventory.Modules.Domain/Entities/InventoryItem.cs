@@ -44,8 +44,9 @@ public sealed class InventoryItem : Entity
     {
         if (productId == Guid.Empty)
             return InventoryErrors.InvalidProductId;
-        if (string.IsNullOrEmpty(sku))
+        if (string.IsNullOrWhiteSpace(sku))
             return InventoryErrors.InvalidSku;
+        sku = sku.Trim().ToUpperInvariant();
         if (quantity < 0)
             return InventoryErrors.InvalidQuantity;
         if (minimumQuantity < 0)

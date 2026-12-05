@@ -1,12 +1,11 @@
 ﻿@page "/products"
 
 @using Microsoft.AspNetCore.Authorization
-@using Ecommerce.Admin.ApiClients.Catalog.Models
 @using MudBlazor
 
 @attribute [Authorize(Roles = "Admin")]
 
-@inject IHttpClientFactory HttpClientFactory
+<PageTitle>Products</PageTitle>
 
 <PageHeader Title="Products"
             Subtitle="Manage your product catalog">
@@ -28,7 +27,7 @@
 
 <MudPaper Class="entity-card products-card" Elevation="0">
 
-    <MudTable T="ProductListItemResponse"
+    <MudTable T="AdminProductListItem"
               Class="entity-table products-table"
               ServerData="LoadProductsAsync"
               @ref="_table"
@@ -46,13 +45,14 @@
         </HeaderContent>
 
         <RowTemplate>
+
             <MudTd Class="product-image-cell">
                 @if (!string.IsNullOrWhiteSpace(context.ImageUrl))
                 {
                     <MudAvatar Size="Size.Large"
                                Class="product-avatar">
                         <MudImage Src="@GetProductImageUrl(context.ImageUrl)"
-                                  Alt="@(context.Name ?? "Product")"
+                                  Alt="@context.Name"
                                   ObjectFit="ObjectFit.Cover" />
                     </MudAvatar>
                 }
@@ -85,7 +85,41 @@
             </MudTd>
 
             <MudTd>
-                <InventoryChip StockQuantity="@context.StockQuantity" />
+                @switch (context.StockStatus)
+                {
+                    case ProductStockStatus.InventoryMissing:
+                        <MudChip T="string"
+                                 Color="Color.Default"
+                                 Variant="Variant.Outlined"
+                                 Size="Size.Small">
+                            Inventory missing
+                        </MudChip>
+                        break;
+
+                    case ProductStockStatus.OutOfStock:
+                        <MudChip T="string"
+                                 Color="Color.Error"
+                                 Size="Size.Small">
+                            Out of stock
+                        </MudChip>
+                        break;
+
+                    case ProductStockStatus.LowStock:
+                        <MudChip T="string"
+                                 Color="Color.Warning"
+                                 Size="Size.Small">
+                            Low stock: @context.AvailableQuantity
+                        </MudChip>
+                        break;
+
+                    case ProductStockStatus.InStock:
+                        <MudChip T="string"
+                                 Color="Color.Success"
+                                 Size="Size.Small">
+                            In stock: @context.AvailableQuantity
+                        </MudChip>
+                        break;
+                }
             </MudTd>
 
             <MudTd>
@@ -93,10 +127,12 @@
             </MudTd>
 
             <MudTd align="right">
+
                 <EntityActions OnDetails="@(() => Details(context.Id))"
                                OnEdit="@(() => Edit(context.Id))"
                                OnDelete="@(() => Delete(context))" />
             </MudTd>
+
         </RowTemplate>
 
         <NoRecordsContent>
@@ -111,6 +147,7 @@
                       Justify="Justify.Center"
                       Class="products-loading"
                       Spacing="2">
+
                 <MudProgressCircular Indeterminate="true"
                                      Color="Color.Primary"
                                      Size="Size.Medium" />
@@ -119,6 +156,7 @@
                          Color="Color.Secondary">
                     Loading products...
                 </MudText>
+
             </MudStack>
         </LoadingContent>
 

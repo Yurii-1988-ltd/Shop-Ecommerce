@@ -1,6 +1,6 @@
 ﻿using Dapper;
 using Ecommerce.Inventory.Modules.Application.Abstractions;
-using Ecommerce.Inventory.Modules.Application.Responses;
+using Ecommerce.Inventory.Modules.Application.Features.Responses;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
 

@@ -6,7 +6,7 @@ internal sealed class CouponRepository : ICouponRepository
 {
     private readonly IMongoCollection<Coupon> _collection;
 
-    public CouponRepository(IMongoContext context)
+    public CouponRepository([FromKeyedServices("coupon")] IMongoContext context)
     {
         _collection = context.GetCollection<Coupon>("coupons");
     }

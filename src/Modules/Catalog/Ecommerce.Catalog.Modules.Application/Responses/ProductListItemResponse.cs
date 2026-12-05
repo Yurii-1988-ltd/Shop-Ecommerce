@@ -1,4 +1,6 @@
-﻿namespace Ecommerce.Catalog.Modules.Application.Features.Products.GetProducts;
+﻿
+
+namespace Ecommerce.Catalog.Modules.Application.Responses;
 
 public sealed record ProductListItemResponse(
     Guid Id,
@@ -8,6 +10,5 @@ public sealed record ProductListItemResponse(
     decimal Price,
     string Currency,
     decimal? SalePrice,
-    int StockQuantity,
     bool IsActive,
     string? ImageUrl);

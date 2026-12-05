@@ -1,9 +1,4 @@
-﻿
-using Ecommerce.Mongo;
-using Ecommerce.Order.Modules.Domain.Entities;
-using Ecommerce.Order.Modules.Domain.Enums;
-using Microsoft.EntityFrameworkCore.Metadata.Internal;
-using MongoDB.Driver;
+﻿using MongoDB.Driver;
 
 namespace Ecommerce.Order.Modules.Infrastructure.Database
 {
@@ -11,7 +6,7 @@ namespace Ecommerce.Order.Modules.Infrastructure.Database
     {
         public IMongoCollection<Domain.Entities.Order> Orders { get; }
 
-        public OrderDatabase(IMongoContext context)
+        public OrderDatabase([FromKeyedServices("order")]IMongoContext context)
         {
             Orders = context.GetCollection<Domain.Entities.Order>("orders");
             

@@ -10,7 +10,11 @@
     <ProjectReference Include="..\..\..\BuildingBlocks\Ecommerce.Application\Ecommerce.Application.csproj" />
     <ProjectReference Include="..\..\..\BuildingBlocks\Localization\Ecommerce.Localization.Abstractions\Ecommerce.Localization.Abstractions.csproj" />
     <ProjectReference Include="..\..\..\BuildingBlocks\Mongo\Ecommerce.Mongo\Ecommerce.Mongo.csproj" />
+    <ProjectReference Include="..\..\..\BuildingBlocks\Shared\Ecommerce.Shared.Contracts\Ecommerce.Shared.Contracts.csproj" />
     <ProjectReference Include="..\Ecommerce.Catalog.Modules.Domain\Ecommerce.Catalog.Modules.Domain.csproj" />
   </ItemGroup>
+	<ItemGroup>
+		<PackageReference Include="MassTransit.RabbitMQ" />
+	</ItemGroup>
 
 </Project>

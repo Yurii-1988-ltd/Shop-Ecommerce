@@ -6,7 +6,7 @@ internal sealed class CartRepository : ICartRepository
 {
     private readonly IMongoCollection<Domain.Entities.Cart> _collection;
 
-    public CartRepository(IMongoContext context)
+    public CartRepository([FromKeyedServices("cart")] IMongoContext context)
     {
         _collection = context.GetCollection<Domain.Entities.Cart>("carts");
     }

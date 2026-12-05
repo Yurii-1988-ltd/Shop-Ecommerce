@@ -19,7 +19,9 @@ public static class PromotionModuleExtensions
 
         CouponRegisterMapping.Register();
 
-        services.AddMongo();
+        services.AddMongo(configuration,
+            
+           "coupon","Ecommerce");
 
 
         return services;

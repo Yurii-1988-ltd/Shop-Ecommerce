@@ -1,4 +1,5 @@
 ﻿
+
 <EditForm Model="Model" OnValidSubmit="Submit">
     <DataAnnotationsValidator />
 
@@ -57,11 +58,40 @@
                 </MudItem>
 
                 <MudItem xs="12" sm="6">
+                    <MudNumericField T="int"
+                                     @bind-Value="Model.StockQuantity"
+                                     For="@(() => Model.StockQuantity)"
+                                     Label="Stock quantity"
+                                     Placeholder="Enter initial stock"
+                                     Variant="Variant.Outlined"
+                                     Margin="Margin.Dense"
+                                     Min="0"
+                                     Required="true"
+                                     RequiredError="Stock quantity is required."
+                                     Immediate="true"
+                                     FullWidth="true" />
+                </MudItem>
+
+                <MudItem xs="12" sm="6">
+                    <MudNumericField T="int"
+                                     @bind-Value="Model.MinimumQuantity"
+                                     For="@(() => Model.MinimumQuantity)"
+                                     Label="Minimum quantity"
+                                     Placeholder="Enter minimum stock level"
+                                     Variant="Variant.Outlined"
+                                     Margin="Margin.Dense"
+                                     Min="0"
+                                     Required="true"
+                                     Immediate="true"
+                                     FullWidth="true" />
+                </MudItem>
+
+                <MudItem xs="12" sm="6">
                     <MudTextField T="string"
                                   @bind-Value="Model.Currency"
                                   For="@(() => Model.Currency)"
                                   Label="Currency"
-                                  Placeholder="USD"
+                                  Placeholder="UAH"
                                   Variant="Variant.Outlined"
                                   Margin="Margin.Dense"
                                   FullWidth="true" />
@@ -119,3 +149,6 @@
         await OnSubmit.InvokeAsync(Model);
     }
 }
+
+
+

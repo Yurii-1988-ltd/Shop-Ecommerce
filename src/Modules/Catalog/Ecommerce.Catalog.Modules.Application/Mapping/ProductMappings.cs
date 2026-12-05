@@ -1,13 +1,14 @@
-﻿using Ecommerce.Catalog.Modules.Application.Features.Products.GetProduct;
-using Ecommerce.Catalog.Modules.Application.Features.Products.GetProducts;
-using Ecommerce.Catalog.Modules.Application.Features.Products.Responses;
+﻿using Ecommerce.Catalog.Modules.Application.Features.Products.Responses;
+using Ecommerce.Catalog.Modules.Application.Responses;
 using Ecommerce.Catalog.Modules.Domain.Entities;
+
 
 namespace Ecommerce.Catalog.Modules.Application.Mapping;
 
 internal static class ProductMappings
 {
-    public static ProductListItemResponse ToListItemResponse(this Product product)
+    public static ProductListItemResponse ToListItemResponse(
+       this Product product)
     {
         var mainImageUrl = product.Images?
             .OrderByDescending(i => i.IsPrimary)
@@ -23,7 +24,6 @@ internal static class ProductMappings
             product.Price.Amount,
             product.Price.Currency,
             product.SalePrice?.Amount,
-            product.StockQuantity,
             product.IsActive,
             mainImageUrl);
     }
